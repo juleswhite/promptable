@@ -1,0 +1,51 @@
+{
+  "name": "@juleswhite/promptable",
+  "version": "1.0.2",
+  "description": "Tiny framework for building self-documenting, LLM-friendly npm packages",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "bin": "./bin/promptable.js",
+  "scripts": {
+    "promptable": "node ./bin/promptable.js --llm",
+    "promptable:api": "node ./bin/promptable.js --api",
+    "promptable:example": "node ./bin/promptable.js --example",
+    "promptable:mcp": "node ./bin/promptable.js --mcp",
+    "promptable:standard": "node ./bin/promptable.js --standard",
+    "promptable:patterns": "node ./bin/promptable.js --patterns",
+    "promptable:guide": "node ./bin/promptable.js --guide",
+    "promptable:full": "node ./bin/promptable.js --full"
+  },
+  "files": [
+    "lib",
+    "bin",
+    "docs",
+    "index.js",
+    "README.md"
+  ],
+  "keywords": [
+    "llm",
+    "documentation",
+    "cli",
+    "self-documenting",
+    "promptable",
+    "llm-friendly",
+    "ai-ready"
+  ],
+  "author": "Jules White",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gaiin-platform/majk-plugins.git",
+    "directory": "promptable"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
