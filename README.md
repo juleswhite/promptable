@@ -1,287 +1,217 @@
-# @juleswhite/promptable
-
-> Tiny framework for building self-documenting, LLM-friendly npm packages
-
-[![npm version](https://img.shields.io/npm/v/@juleswhite/promptable.svg)](https://www.npmjs.com/package/@juleswhite/promptable)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
 ## What is a Promptable Package?
 
-A **promptable package** is an npm package designed for seamless interaction with Large Language Models (LLMs). It provides self-documenting CLI commands via `npx` that output structured, context-sized documentation optimized for LLM consumption.
-
-**Key Features:**
-- ✅ Self-documenting via `npx` executable
-- ✅ Output sized for LLM context windows (≤2000 lines per command)
-- ✅ Progressive navigation with next-step suggestions
-- ✅ Universal `--llm` flag for LLM discoverability
-- ✅ Zero dependencies, ~200 lines of code
-
-## Installation
-
-```bash
-npm install @juleswhite/promptable
-```
-
-## Quick Start
-
-### 1. Create your CLI executable (`bin/cli.js`):
-
-```javascript
-#!/usr/bin/env node
-
-import { createPromptable, printHeader } from '@juleswhite/promptable';
-
-const cli = createPromptable({
-  title: 'My Package',
-  subtitle: 'A great package',
-  docsDir: './docs',
-  packageCommand: 'npx my-package'
-});
-
-// Add --llm command (required for promptable standard)
-cli.addCommand('--llm', (cli) => {
-  printHeader(cli.config.title, cli.config.subtitle);
-  console.log('Welcome to my package!\n');
-  cli.printCommandList();
-}, {
-  description: 'Getting started (default)',
-  aliases: ['--start']
-});
-
-// Add help command
-cli.addCommand('--help', cli.createHelpCommand(), {
-  description: 'Show all commands',
-  aliases: ['-h']
-});
-
-// Add markdown-based documentation command
-cli.addCommand('--guide',
-  cli.createMarkdownCommand('GUIDE.md', 'Getting Started'),
-  { description: 'Usage guide' }
-);
-
-cli.run();
-```
-
-### 2. Configure package.json:
-
-```json
-{
-  "name": "my-package",
-  "type": "module",
-  "bin": "./bin/cli.js",
-  "files": ["bin", "docs"],
-  "dependencies": {
-    "@juleswhite/promptable": "^1.0.0"
-  }
-}
-```
-
-**Important:** Use the string form `"bin": "./bin/cli.js"` to automatically create a binary matching your package name. This ensures `npx my-package --llm` works correctly.
-
-### 3. Test it:
-
-```bash
-chmod +x bin/cli.js
-npm link
-npx my-package --llm
-```
-
-## The `--llm` Standard
-
-**All promptable packages MUST respond to the `--llm` flag:**
+An npm package with a **`--llm` flag** that outputs documentation LLMs can read:
 
 ```bash
 npx your-package --llm
 ```
 
-This convention allows LLMs to automatically discover and navigate your package's documentation.
+That's it. LLMs can discover and navigate your docs automatically.
+No need for external documentation, the package is self-documenting to the LLM.
 
-## API Reference
+Is the LLM struggling to figure out how to use the latest version of your package that it wasn't trained on? 
+No worries, the users of your library can just point the LLM at its promptable documentation that is
+self-contained. 
+---
 
-### `createPromptable(config)`
+## Make One in 2 Minutes
 
-Creates a new PromptableCLI instance.
+**1. Install:**
+```bash
+npm install @juleswhite/promptable
+```
 
-**Config:**
-- `title: string` - Main title for headers
-- `subtitle: string` - Subtitle for headers
-- `docsDir: string` - Path to markdown documentation
-- `packageCommand: string` - Base command for navigation (e.g., "npx my-package")
-
-### PromptableCLI Methods
-
-#### `.addCommand(name, handler, options)`
-
-Add a new command to the CLI.
-
-- `name: string` - Command name (e.g., '--colors')
-- `handler: Function` - Command handler `(cli) => {}`
-- `options.description: string` - Command description
-- `options.aliases: string[]` - Array of command aliases
-
-#### `.run(args?)`
-
-Execute the CLI. Defaults to `process.argv.slice(2)`.
-
-#### `.printCommandList()`
-
-Print all available commands with descriptions.
-
-### Helper Functions
-
-#### `printHeader(title, subtitle?)`
-
-Print a colored header with separator lines.
-
-#### `printSection(title, content?)`
-
-Print a section with colored title and separator.
-
-#### `printNextStep(message, command)`
-
-Print a next-step suggestion with highlighted command.
-
-#### `colorize(text, color)`
-
-Colorize text with ANSI codes.
-
-**Available colors:** `cyan`, `blue`, `green`, `yellow`, `magenta`, `red`, `gray`, `bright`, `dim`
-
-#### `readMarkdown(docsDir, filename)`
-
-Read a markdown file from the docs directory.
-
-#### `extractSection(content, sectionTitle)`
-
-Extract a section from markdown content by heading title.
-
-### Command Builder Methods
-
-#### `.createHelpCommand()`
-
-Creates a standard help command that lists all available commands.
-
-#### `.createMarkdownCommand(filename, sectionTitle, nextStep?)`
-
-Creates a command that extracts and displays a markdown section.
-
-**Parameters:**
-- `filename: string` - Markdown file name
-- `sectionTitle: string` - Section heading to extract
-- `nextStep?: { message: string, command: string }` - Next step suggestion
-
-#### `.createFullDocCommand(filename)`
-
-Creates a command that outputs an entire markdown file.
-
-## Complete Example
-
+**2. Create `bin/cli.js`:**
 ```javascript
 #!/usr/bin/env node
-
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-import {
-  createPromptable,
-  printHeader,
-  printSection,
-  colorize
-} from '@juleswhite/promptable';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const docsDir = join(__dirname, '..', 'docs');
+import { createPromptable } from '@juleswhite/promptable';
 
 const cli = createPromptable({
-  title: '🎨 My Design System',
-  subtitle: 'Beautiful, accessible components',
-  docsDir,
-  packageCommand: 'npx my-design-system'
+  title: 'My Package',
+  docsDir: './docs',
+  packageCommand: 'npx my-package'
 });
 
-// Required: --llm entry point
-cli.addCommand('--llm', (cli) => {
-  printHeader(cli.config.title, cli.config.subtitle);
-
-  printSection('🚀 Quick Start', `
-    ${colorize('1.', 'yellow')} Install: ${colorize('npm install my-design-system', 'bright')}
-    ${colorize('2.', 'yellow')} Import: ${colorize('import { Button } from "my-design-system"', 'bright')}
-    ${colorize('3.', 'yellow')} Use: ${colorize('<Button>Click me</Button>', 'bright')}
-  `);
-
-  cli.printCommandList();
-}, {
-  description: 'Getting started guide (default)',
-  aliases: ['--start', '--get-started']
-});
-
-// Help command
-cli.addCommand('--help', cli.createHelpCommand(), {
-  aliases: ['-h']
-});
-
-// Documentation from markdown
-cli.addCommand('--colors',
-  cli.createMarkdownCommand('GUIDE.md', 'Color System', {
-    message: 'Learn about components:',
-    command: 'npx my-design-system --components'
-  }),
-  { description: 'Color palette and usage' }
-);
-
-cli.addCommand('--components',
-  cli.createMarkdownCommand('GUIDE.md', 'Components'),
-  { description: 'Available components' }
-);
-
-// Full docs
-cli.addCommand('--full',
-  cli.createFullDocCommand('GUIDE.md'),
-  { description: 'Complete documentation (large)' }
+cli.addCommand('--llm',
+  cli.createFullDocCommand('INDEX.md'),
+  { description: 'Getting started', aliases: ['--start'] }
 );
 
 cli.run();
 ```
 
-## Why Promptable Packages?
+**3. Create `docs/INDEX.md`:**
+```markdown
+# My Package
+Quick overview and usage guide...
+```
 
-Traditional documentation has issues for LLM-assisted development:
+**4. Configure `package.json`:**
+```json
+{
+  "name": "my-package",
+  "type": "module",
+  "bin": "./bin/cli.js",
+  "scripts": {
+    "promptable": "node ./bin/cli.js --llm",
+    "promptable:api": "node ./bin/cli.js --api",
+    "promptable:examples": "node ./bin/cli.js --examples"
+  }
+}
+```
 
-1. **Too Large** - Full docs exceed LLM context windows
-2. **Poor Navigation** - No clear path from A → B → C
-3. **Not Queryable** - Can't ask "just show me X"
-4. **Static** - Doesn't adapt to user's learning path
+**5. Test locally:**
+```bash
+chmod +x bin/cli.js
+npm run promptable              # Local: runs immediately
+npm run promptable:api          # No npm link needed!
+```
 
-Promptable packages solve this by:
+**6. Test as package:**
+```bash
+npm link
+npx my-package --llm            # Works for users
+```
 
-1. **Chunking intelligently** - Each command outputs a focused topic
-2. **Guiding navigation** - Each output suggests the next logical step
-3. **Being queryable** - `npx package --topic` gets exactly what you need
-4. **Adapting** - Users choose their own path through the knowledge
-5. **Being paste-friendly** - Clean output perfect for LLM prompts
+**Done.** Your package is now promptable locally AND via npx.
+
+---
+
+## Why?
+
+**Problem:** Documentation is too large for LLM context windows.
+
+**Solution:** Chunk it into commands. Each `--flag` outputs one focused topic (≤2000 lines).
+
+```bash
+npx my-package --llm          # Overview
+npx my-package --api          # API reference
+npx my-package --examples     # Code examples
+```
+
+LLMs navigate progressively. Humans can too.
+
+---
+
+## Add More Commands
+
+```javascript
+// Extract markdown sections
+cli.addCommand('--api',
+  cli.createMarkdownCommand('GUIDE.md', 'API Reference'),
+  { description: 'API documentation' }
+);
+
+// Custom handlers
+cli.addCommand('--examples', (cli) => {
+  printHeader('Examples');
+  console.log('Example 1: Basic usage...');
+}, {
+  description: 'Code examples'
+});
+
+// Full markdown file
+cli.addCommand('--full',
+  cli.createFullDocCommand('GUIDE.md'),
+  { description: 'Complete guide' }
+);
+```
+
+**Helpers available:**
+- `printHeader(title, subtitle)` - Colored header
+- `printSection(title, content)` - Section with separator
+- `printNextStep(message, command)` - Navigation hint
+- `colorize(text, color)` - ANSI colors
+- `readMarkdown(dir, file)` - Read markdown
+- `extractSection(content, title)` - Extract section
+
+---
+
+## MCP Server Integration
+
+Your promptable package works as an MCP server automatically. Just add to Claude Desktop config:
+
+**macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+**Windows:** `%APPDATA%/Claude/claude_desktop_config.json`
+
+```json
+{
+  "mcpServers": {
+    "your-package-name": {
+      "command": "npx",
+      "args": ["-y", "your-package-name@latest"],
+      "env": {"MCP_MODE": "true"}
+    }
+  }
+}
+```
+
+Claude can now query your docs directly. No copy-paste needed.
+
+---
 
 ## Learn More
 
-Explore the full specification and examples:
-
 ```bash
-npx @juleswhite/promptable --llm          # Getting started
-npx @juleswhite/promptable --standard     # The --llm flag convention
-npx @juleswhite/promptable --patterns     # Integration patterns
-npx @juleswhite/promptable --api          # API reference
-npx @juleswhite/promptable --example      # Complete example
-npx @juleswhite/promptable --full         # Full specification
+npx @juleswhite/promptable --api          # Complete API reference
+npx @juleswhite/promptable --example      # Full example
+npx @juleswhite/promptable --mcp          # MCP details
+npx @juleswhite/promptable --full         # Complete spec
 ```
 
-## Real-World Examples
+**Core concepts:**
+- `--llm` flag is the standard (all packages must support it)
+- Output ≤2000 lines per command (context window friendly)
+- Progressive navigation (each command suggests next step)
+- Works as both npx tool and MCP server
 
-- [@majkapp/plugin-ui](https://www.npmjs.com/package/@majkapp/plugin-ui) - UI component library with aesthetic documentation
+---
 
-## Contributing
+## Documentation Convention
 
-Issues and PRs welcome! Please ensure your package follows the promptable package standard.
+**`docs/INDEX.md`** should be your main entry point (this file is an example). Include:
+- What the package does (one sentence)
+- How to make one (quick steps)
+- How to use it (examples)
+- How to add it as MCP server
 
-## License
+Keep it focused. Link to other commands for details.
+
+---
+
+## API Quick Reference
+
+**Create CLI:**
+- `createPromptable(config)` - Returns PromptableCLI instance
+- `cli.addCommand(name, handler, options)` - Add command
+- `cli.run(args?)` - Execute CLI
+
+**Command builders:**
+- `cli.createFullDocCommand(file)` - Output full markdown
+- `cli.createMarkdownCommand(file, section, nextStep?)` - Extract section
+- `cli.createHelpCommand()` - Standard help
+
+**Helpers:**
+- `printHeader(title, subtitle?)` - Colored header
+- `printSection(title, content?)` - Section with separator
+- `printNextStep(message, command)` - Navigation hint
+- `colorize(text, color)` - ANSI colors (cyan, blue, green, yellow, etc.)
+
+```
+
+---
+
+## That's It
+
+You now know how to build promptable packages. Questions?
+
+```bash
+npx @juleswhite/promptable --help    # See all commands
+npx @juleswhite/promptable --full    # Complete specification
+```
+
+**Examples:**
+- `@majkapp/plugin-ui` - UI component library
+- `@juleswhite/promptable` - This package
 
 MIT © Jules White
